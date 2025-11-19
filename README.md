@@ -90,7 +90,7 @@ Basic CRUD module created with functions for:
    psql -d pharmacy_system -f permissions.sql
    
    # 4. Insert initial data (includes test users and prescriptions)
-   psql -d pharmacy_system -f init.sql
+   psql -d pharmacy_system -f insert.sql
    
    # 5. Create functions
    psql -d pharmacy_system -f functions.sql
