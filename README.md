@@ -106,7 +106,7 @@ Basic CRUD module created with functions for:
    - `schema.sql` - Create tables only (11 tables with foreign keys)
    - `indexes.sql` - Create indexes (50+ indexes for performance optimization)
    - `permissions.sql` - Grant privileges to `pharmacy_user` for database operations
-   - `init.sql` - Initial data: 8 drug groups, 8 manufacturers, 100+ drugs, test users (alice, bob), test prescriptions
+   - `insert.sql` - Initial data: 8 drug groups, 8 manufacturers, 100+ drugs, test users (alice, bob), test prescriptions
    - `functions.sql` - 4 functions: discount calculation, prescription validation, drug availability check, discount type retrieval
    - `procedures.sql` - 2 procedures: order creation with validation, drug quantity update
    - `triggers.sql` - 5 triggers: expired drug check, stock availability check, prescription requirement check, automatic quantity update, discount calculation
@@ -121,7 +121,7 @@ Basic CRUD module created with functions for:
 
 5. **Access the application:**
    - Open browser to `http://localhost:5000`
-   - **Test credentials** (created automatically in `init.sql`):
+   - **Test credentials** (created automatically in `insert.sql`):
      - **Alice Smith:** username `alice`, password `alice123`
      - **Bob Johnson:** username `bob`, password `bob123`
 
@@ -288,7 +288,7 @@ To complete the full implementation:
 ## Notes
 
 - Database connection user is set to `pharmacy_admin` in `database_connection.py`
-- Test users and prescriptions are created automatically when running `init.sql`
-- All SQL scripts should be run in order: schema → indexes → permissions → init → functions → procedures → triggers
+- Test users and prescriptions are created automatically when running `insert.sql`
+- All SQL scripts should be run in order: schema → indexes → permissions → insert → functions → procedures → triggers
 - All additional SQL scripts have been merged into main files for convenience
 
