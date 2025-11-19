@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Query 5: Orders from Previous Week by Drug Group</h2>
+<a href="{{ url_for('reports') }}" class="btn btn-secondary mb-3">← Back to Reports</a>
+
+<form method="POST" class="mb-4">
+    <div class="mb-3">
+        <label for="group_id" class="form-label">Select Drug Group:</label>
+        <select class="form-select" id="group_id" name="group_id" required>
+            <option value="">-- Select a drug group --</option>
+            {% for group_id, group_name in groups %}
+            <option value="{{ group_id }}">{{ group_name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">View Orders</button>
+</form>
+{% endblock %}
+

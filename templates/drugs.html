@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Drugs Management</h2>
+
+{% if 'drug:create' in user.permissions %}
+<a href="{{ url_for('drug_create') }}" class="btn btn-primary mb-3">Create New Drug</a>
+{% endif %}
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Group</th>
+                <th>Manufacturer</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Expiration</th>
+                <th>Prescription Required</th>
+                {% if 'drug:update' in user.permissions or 'drug:delete' in user.permissions %}
+                <th>Actions</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for drug in drugs %}
+                {% if drug|length == 8 %}
+                    {% set drug_id, name, group_name, manufacturer_name, expiration_date, requires_prescription, price_per_unit, quantity = drug %}
+                {% else %}
+                    {% set drug_id, name, quantity, price, manufacturer, expiration, prescription_required = drug %}
+                    {% set group_name = 'N/A' %}
+                    {% set manufacturer_name = manufacturer %}
+                    {% set expiration_date = expiration %}
+                    {% set requires_prescription = prescription_required %}
+                    {% set price_per_unit = price %}
+                {% endif %}
+                <tr>
+                    <td>{{ drug_id }}</td>
+                    <td>{{ name }}</td>
+                    <td>{{ group_name or 'N/A' }}</td>
+                    <td>{{ manufacturer_name or 'N/A' }}</td>
+                    <td>{{ quantity }}</td>
+                    <td>{{ "%.2f"|format(price_per_unit) if price_per_unit else 'N/A' }}{% if price_per_unit %} ₴{% endif %}</td>
+                    <td>{{ expiration_date or 'N/A' }}</td>
+                    <td>{{ 'Yes' if requires_prescription else 'No' }}</td>
+                    {% if 'drug:update' in user.permissions or 'drug:delete' in user.permissions %}
+                    <td>
+                        {% if 'drug:update' in user.permissions %}
+                        <a href="{{ url_for('drug_edit', drug_id=drug_id) }}" class="btn btn-sm btn-warning">Edit</a>
+                        {% endif %}
+                        {% if 'drug:delete' in user.permissions %}
+                        <form method="POST" action="{{ url_for('drug_delete', drug_id=drug_id) }}" style="display:inline;" 
+                              onsubmit="return confirm('Are you sure you want to delete this drug?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

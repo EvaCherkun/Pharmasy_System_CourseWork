@@ -1,0 +1,366 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>{% if user.role == 'client' %}My Orders{% else %}Orders Management{% endif %}</h2>
+
+{% if can_create %}
+    {% if user.role == 'client' %}
+    <!-- Client Shopping Cart Interface -->
+    <h3>Add Items to Cart</h3>
+    <p class="text-muted">You can add multiple different drugs to your cart. Each time you click "Add to Cart", a new item will be added.</p>
+    <form method="POST" action="{{ url_for('add_to_cart') }}" class="mb-4" id="addToCartForm">
+        <div class="row">
+            <div class="col-md-5">
+                <div class="mb-3">
+                    <label class="form-label">Drug</label>
+                    <select class="form-select" name="drug_id" id="drug_select" required>
+                        <option value="" disabled selected>Select a drug</option>
+                        {% for drug in drugs %}
+                            {% set drug_id, name, quantity, price, manufacturer, expiration, requires_prescription = drug %}
+                            <option value="{{ drug_id }}" data-price="{{ price }}" data-available="{{ quantity }}">{{ name }} (Available: {{ quantity }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <label class="form-label">Quantity</label>
+                    <input type="number" class="form-control" name="quantity" id="quantity_input" min="1" required>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <label class="form-label">Prescription Number (if needed)</label>
+                    <input type="text" class="form-control" name="prescription_number" id="prescription_input" placeholder="e.g., RX00000120241215">
+                    <small class="form-text text-muted">Enter the prescription number issued by your doctor. It must already exist in the system.</small>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Add to Cart</button>
+        <button type="button" class="btn btn-secondary" onclick="clearForm()">Clear Form</button>
+    </form>
+    
+    <script>
+        function clearForm() {
+            document.getElementById('addToCartForm').reset();
+            document.getElementById('drug_select').selectedIndex = 0;
+        }
+        
+        // Auto-clear form after successful submission (if flash message indicates success)
+        window.addEventListener('DOMContentLoaded', function() {
+            // Check if there's a success flash message
+            const successMessages = document.querySelectorAll('.alert-success');
+            if (successMessages.length > 0) {
+                // Check if message is about adding to cart
+                for (let msg of successMessages) {
+                    if (msg.textContent.includes('added to cart') || msg.textContent.includes('Item added')) {
+                        // Clear form after a short delay
+                        setTimeout(function() {
+                            clearForm();
+                        }, 500);
+                        break;
+                    }
+                }
+            }
+        });
+    </script>
+
+    <!-- Shopping Cart -->
+    {% if cart_items %}
+    <h3>Shopping Cart ({{ cart_items|length }} item{% if cart_items|length != 1 %}s{% endif %})</h3>
+    <p class="text-muted">You can continue adding more items above, or proceed to checkout.</p>
+    <div class="table-responsive mb-4">
+        <table class="table table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Drug</th>
+                    <th>Quantity</th>
+                    <th>Price per Unit</th>
+                    <th>Subtotal</th>
+                    <th>Prescription</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set total_cart = 0 %}
+                {% for item in cart_items %}
+                {% set subtotal = item.price * item.quantity %}
+                {% set total_cart = total_cart + subtotal %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ "%.2f"|format(item.price) }} ₴</td>
+                    <td>{{ "%.2f"|format(subtotal) }} ₴</td>
+                    <td>{{ item.prescription_number or 'N/A' }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('remove_from_cart', index=loop.index0) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr class="table-info">
+                    <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                    <td><strong>{{ "%.2f"|format(total_cart) }} ₴</strong></td>
+                    <td colspan="2"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <form method="POST" action="{{ url_for('checkout_cart') }}">
+        <button type="submit" class="btn btn-success btn-lg">Checkout</button>
+    </form>
+    <hr>
+    {% else %}
+    <div class="alert alert-info">Your cart is empty. Add items above to get started.</div>
+    <hr>
+    {% endif %}
+    {% else %}
+    <!-- Staff Order Creation with Cart -->
+    <h3>Create New Order</h3>
+    <p class="text-muted">Select a client and add multiple items to cart, then checkout.</p>
+    
+    <!-- Client Selection -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Select Client <span class="text-danger">*</span></h5>
+            <p class="text-muted">You must select a client before adding items to cart or checking out.</p>
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="mb-3">
+                        <label class="form-label">Client</label>
+                        <select class="form-select" name="client_id" id="client_select" required>
+                            <option value="" disabled selected>Select a client or create new</option>
+                            {% for client in clients %}
+                                {% set c_id, full_name, passport_num, passport_ser, address = client %}
+                                <option value="{{ c_id }}">{{ full_name }}{% if passport_num %} ({{ passport_num }}){% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">&nbsp;</label>
+                        <div>
+                            <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#newClientModal">Create New Client</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="selectedClientInfo" class="alert alert-info" style="display: none;">
+                <strong>Selected Client:</strong> <span id="selectedClientName"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Items to Cart -->
+    <h4>Add Items to Cart</h4>
+    <p class="text-muted">You can add multiple different drugs to the cart. Each time you click "Add to Cart", a new item will be added.</p>
+    <form method="POST" action="{{ url_for('add_to_cart') }}" class="mb-4" id="addToCartForm">
+        <div class="row">
+            <div class="col-md-5">
+                <div class="mb-3">
+                    <label class="form-label">Drug</label>
+                    <select class="form-select" name="drug_id" id="drug_select" required>
+                        <option value="" disabled selected>Select a drug</option>
+                        {% for drug in drugs %}
+                            {% set drug_id, name, quantity, price, manufacturer, expiration, requires_prescription = drug %}
+                            <option value="{{ drug_id }}" data-price="{{ price }}" data-available="{{ quantity }}">{{ name }} (Available: {{ quantity }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-3">
+                    <label class="form-label">Quantity</label>
+                    <input type="number" class="form-control" name="quantity" id="quantity_input" min="1" required>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <label class="form-label">Prescription Number (if needed)</label>
+                    <input type="text" class="form-control" name="prescription_number" id="prescription_input" placeholder="e.g., RX00000120241215">
+                    <small class="form-text text-muted">Enter the prescription number issued by your doctor. It must already exist in the system.</small>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Add to Cart</button>
+        <button type="button" class="btn btn-secondary" onclick="clearForm()">Clear Form</button>
+    </form>
+    
+    <script>
+        function clearForm() {
+            document.getElementById('addToCartForm').reset();
+            document.getElementById('drug_select').selectedIndex = 0;
+        }
+        
+        // Auto-clear form after successful submission
+        window.addEventListener('DOMContentLoaded', function() {
+            const successMessages = document.querySelectorAll('.alert-success');
+            if (successMessages.length > 0) {
+                for (let msg of successMessages) {
+                    if (msg.textContent.includes('added to cart') || msg.textContent.includes('Item added')) {
+                        setTimeout(function() {
+                            clearForm();
+                        }, 500);
+                        break;
+                    }
+                }
+            }
+        });
+    </script>
+
+    <!-- Shopping Cart -->
+    {% if cart_items %}
+    <h4>Shopping Cart ({{ cart_items|length }} item{% if cart_items|length != 1 %}s{% endif %})</h4>
+    <p class="text-muted">You can continue adding more items above, or proceed to checkout.</p>
+    <div class="table-responsive mb-4">
+        <table class="table table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Drug</th>
+                    <th>Quantity</th>
+                    <th>Price per Unit</th>
+                    <th>Subtotal</th>
+                    <th>Prescription</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set total_cart = 0 %}
+                {% for item in cart_items %}
+                {% set subtotal = item.price * item.quantity %}
+                {% set total_cart = total_cart + subtotal %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ "%.2f"|format(item.price) }} ₴</td>
+                    <td>{{ "%.2f"|format(subtotal) }} ₴</td>
+                    <td>{{ item.prescription_number or 'N/A' }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('remove_from_cart', index=loop.index0) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr class="table-info">
+                    <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                    <td><strong>{{ "%.2f"|format(total_cart) }} ₴</strong></td>
+                    <td colspan="2"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    {% if user.role == 'client' %}
+    <form method="POST" action="{{ url_for('checkout_cart') }}">
+        <input type="hidden" name="client_id" value="{{ user.client_id }}">
+        <button type="submit" class="btn btn-success btn-lg">Checkout</button>
+    </form>
+    {% else %}
+    <div class="alert alert-warning">
+        <strong>Important:</strong> Select a client below before checking out.
+    </div>
+    <form method="POST" action="{{ url_for('checkout_cart') }}" id="checkoutForm" onsubmit="return validateCheckout()">
+        <div class="mb-3">
+            <label class="form-label"><strong>Client for this order:</strong> <span class="text-danger">*</span></label>
+            <select class="form-select form-select-lg" name="client_id" id="checkout_client_select" required>
+                <option value="">-- Select a client --</option>
+                {% for client in clients %}
+                    {% set c_id, full_name, passport_num, passport_ser, address = client %}
+                    <option value="{{ c_id }}">{{ full_name }}{% if passport_num %} ({{ passport_num }}){% endif %}</option>
+                {% endfor %}
+            </select>
+            <small class="form-text text-muted">You must select a client to complete the checkout.</small>
+        </div>
+        <button type="submit" class="btn btn-success btn-lg">
+            <i class="bi bi-cart-check"></i> Checkout Order
+        </button>
+    </form>
+    <script>
+        function validateCheckout() {
+            const clientSelect = document.getElementById('checkout_client_select');
+            if (!clientSelect || !clientSelect.value) {
+                alert('Please select a client before checking out.');
+                if (clientSelect) {
+                    clientSelect.focus();
+                }
+                return false;
+            }
+            return true;
+        }
+    </script>
+    {% endif %}
+    <hr>
+    {% else %}
+    <div class="alert alert-info">Your cart is empty. Select a client and add items above to get started.</div>
+    <hr>
+    {% endif %}
+
+    <!-- New Client Modal (simplified - can be enhanced later) -->
+    <div class="modal fade" id="newClientModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create New Client</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted">To create a new client, please use the <a href="{{ url_for('clients') }}">Clients Management</a> page first, then return here to create an order.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <a href="{{ url_for('clients') }}" class="btn btn-primary">Go to Clients</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% endif %}
+
+<h3>{% if user.role == 'client' %}My Orders{% else %}All Orders{% endif %}</h3>
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Order ID</th>
+                {% if user.role != 'client' %}
+                <th>Client</th>
+                <th>Passport</th>
+                {% endif %}
+                <th>Items</th>
+                <th>Total Before Discount</th>
+                <th>Total After Discount</th>
+                <th>Order Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+                <tr>
+                    <td><strong>{{ order['order_id'] }}</strong></td>
+                    {% if user.role != 'client' %}
+                    <td>{{ order['client_name'] }}</td>
+                    <td>{{ order['masked_passport'] or 'N/A' }}</td>
+                    {% endif %}
+                    <td>
+                        <ul class="list-unstyled mb-0">
+                            {% for item in order['items'] %}
+                            <li>{{ item['drug_name'] }} <span class="text-muted">(x{{ item['quantity'] }})</span></li>
+                            {% endfor %}
+                        </ul>
+                    </td>
+                    <td><strong>{{ "%.2f"|format(order['total_before_discount']) if order['total_before_discount'] else 'N/A' }}{% if order['total_before_discount'] %} ₴{% endif %}</strong></td>
+                    <td><strong>{{ "%.2f"|format(order['total_after_discount']) if order['total_after_discount'] else 'N/A' }}{% if order['total_after_discount'] %} ₴{% endif %}</strong></td>
+                    <td>{{ order['order_date'] }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="{% if user.role == 'client' %}5{% else %}7{% endif %}" class="text-center">No orders found</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

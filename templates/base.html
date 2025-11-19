@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="/">Pharmacy System</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                {% if user %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+                </li>
+                {% if 'drug:read' in user.permissions %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('drugs') }}">Drugs</a>
+                </li>
+                {% endif %}
+                {% if 'order:read' in user.permissions or 'order:read_own' in user.permissions or 'order:create' in user.permissions %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('orders') }}">Orders</a>
+                </li>
+                {% endif %}
+                {% if 'client:read' in user.permissions %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('clients') }}">Clients</a>
+                </li>
+                {% endif %}
+                {% if user %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('prescriptions') }}">Prescriptions</a>
+                </li>
+                {% endif %}
+                {% if 'report:view_all' in user.permissions %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('reports') }}">Reports</a>
+                </li>
+                {% endif %}
+                {% endif %}
+            </ul>
+            <ul class="navbar-nav">
+                {% if user %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                        {{ user.full_name }} ({{ user.role|title }})
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ url_for('logout') }}">Logout</a></li>
+                    </ul>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="{{ url_for('login') }}">Login</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    
+    {% block content %}{% endblock %}
+</div>
+</body>
+</html>

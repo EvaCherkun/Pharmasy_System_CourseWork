@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Clients Management</h2>
+
+{% if 'client:create' in user.permissions %}
+<a href="{{ url_for('client_create') }}" class="btn btn-primary mb-3">Create New Client</a>
+{% endif %}
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Passport Series</th>
+                <th>Passport Number</th>
+                <th>Address</th>
+                {% if 'client:update' in user.permissions or 'client:delete' in user.permissions %}
+                <th>Actions</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for client in clients %}
+                {% set client_id, full_name, passport_number, passport_series, address = client %}
+                <tr>
+                    <td>{{ client_id }}</td>
+                    <td>{{ full_name }}</td>
+                    <td>{{ passport_series or 'N/A' }}</td>
+                    <td>{{ '*' * (passport_number|length - 4) + passport_number[-4:] if passport_number and passport_number|length > 4 else (passport_number or 'N/A') }}</td>
+                    <td>{{ address or 'N/A' }}</td>
+                    {% if 'client:update' in user.permissions or 'client:delete' in user.permissions %}
+                    <td>
+                        {% if 'client:update' in user.permissions %}
+                        <a href="{{ url_for('client_edit', client_id=client_id) }}" class="btn btn-sm btn-warning">Edit</a>
+                        {% endif %}
+                        {% if 'client:delete' in user.permissions %}
+                        <form method="POST" action="{{ url_for('client_delete', client_id=client_id) }}" style="display:inline;"
+                              onsubmit="return confirm('Are you sure you want to delete this client?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

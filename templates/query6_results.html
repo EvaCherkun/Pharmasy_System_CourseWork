@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>{{ query_name }}</h2>
+<a href="{{ url_for('reports') }}" class="btn btn-secondary mb-3">← Back to Reports</a>
+
+<div class="row">
+    <div class="col-md-6">
+        <h4>Clients with Most Orders</h4>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Client ID</th>
+                        <th>Client Name</th>
+                        <th>Order Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for client_id, full_name, order_count in most_orders %}
+                    <tr>
+                        <td>{{ client_id }}</td>
+                        <td>{{ full_name }}</td>
+                        <td>{{ order_count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <h4>Clients with Highest Total Amount</h4>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Client ID</th>
+                        <th>Client Name</th>
+                        <th>Total Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for client_id, full_name, total_amount in highest_total %}
+                    <tr>
+                        <td>{{ client_id }}</td>
+                        <td>{{ full_name }}</td>
+                        <td>{{ "%.2f"|format(total_amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

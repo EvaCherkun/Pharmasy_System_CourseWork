@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>{{ action }} Client</h2>
+<a href="{{ url_for('clients') }}" class="btn btn-secondary mb-3">← Back to Clients</a>
+
+<form method="POST">
+    <div class="mb-3">
+        <label for="full_name" class="form-label">Full Name *</label>
+        <input type="text" class="form-control" id="full_name" name="full_name"
+               value="{{ client[1] if client else '' }}" required>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="passport_series" class="form-label">Passport Series</label>
+                <input type="text" class="form-control" id="passport_series" name="passport_series"
+                       value="{{ client[3] if client else '' }}" maxlength="10">
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="passport_number" class="form-label">Passport Number</label>
+                <input type="text" class="form-control" id="passport_number" name="passport_number"
+                       value="{{ client[2] if client else '' }}" maxlength="20">
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label for="address" class="form-label">Address</label>
+        <textarea class="form-control" id="address" name="address" rows="3">{{ client[4] if client else '' }}</textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">{{ action }} Client</button>
+    <a href="{{ url_for('clients') }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
+

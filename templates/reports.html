@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Reports Dashboard</h2>
+<p class="lead">Select a report to view:</p>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Query 1: Drug Group with Largest Quantity</h5>
+                <p class="card-text">Find which drug group has the largest total quantity in the pharmacy.</p>
+                <a href="{{ url_for('report_query1') }}" class="btn btn-primary">View Report</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Query 2: Average Order Cost per Client</h5>
+                <p class="card-text">Average order cost per client over the last 6 months.</p>
+                <a href="{{ url_for('report_query2') }}" class="btn btn-primary">View Report</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Query 3: Most Expensive Order Date</h5>
+                <p class="card-text">Date of the most expensive order for each client.</p>
+                <a href="{{ url_for('report_query3') }}" class="btn btn-primary">View Report</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Query 4: TOP 15 Most Purchased Drugs</h5>
+                <p class="card-text">The 15 drugs purchased most frequently.</p>
+                <a href="{{ url_for('report_query4') }}" class="btn btn-primary">View Report</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Query 5: Orders from Previous Week</h5>
+                <p class="card-text">Orders from the previous week containing drugs from a specified group.</p>
+                <a href="{{ url_for('report_query5') }}" class="btn btn-primary">View Report</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Query 6: Top Clients Analysis</h5>
+                <p class="card-text">Clients with most orders and highest total amounts.</p>
+                <a href="{{ url_for('report_query6') }}" class="btn btn-primary">View Report</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

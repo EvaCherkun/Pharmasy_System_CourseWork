@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Dashboard</h2>
+<p class="lead">Welcome, {{ user.full_name }}!</p>
+
+<div class="row mt-4">
+    <div class="{% if user.role in ['admin', 'pharmacist', 'client'] %}col-md-8{% else %}col-md-12{% endif %}">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card text-white bg-primary mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Role</h5>
+                        <p class="card-text">{{ user.role|title }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-white bg-success mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Username</h5>
+                        <p class="card-text">{{ user.username }}</p>
+                    </div>
+                </div>
+            </div>
+            {% if user.email %}
+            <div class="col-md-4">
+                <div class="card text-white bg-info mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Email</h5>
+                        <p class="card-text">{{ user.email }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% if user.role == 'admin' %}
+    <div class="col-md-4 text-center">
+        <img src="{{ url_for('static', filename='images/admin_cat.png') }}" 
+             alt="System Administrator Cat" 
+             class="img-fluid" 
+             style="max-height: 300px;"
+             data-fallback-jpg="{{ url_for('static', filename='images/admin_cat.jpg') }}"
+             data-fallback-gif="{{ url_for('static', filename='images/admin_cat.gif') }}"
+             onerror="handleImageError(this)">
+        <div style="display:none; padding: 20px; background-color: #f8f9fa; border-radius: 8px; margin: 20px 0; border: 2px dashed #dee2e6;">
+            <h5 class="text-muted mb-2">Image Not Found</h5>
+            <p class="text-muted mb-0">Please place your image file as <strong>admin_cat.png</strong> (or .jpg, .gif) in the folder:</p>
+            <p class="text-muted"><code>static/images/admin_cat.png</code></p>
+            <p class="text-muted small">After adding the file, refresh this page.</p>
+        </div>
+    </div>
+    {% elif user.role == 'pharmacist' %}
+    <div class="col-md-4 text-center">
+        <img src="{{ url_for('static', filename='images/pharmeowcist.png') }}" 
+             alt="Pharmeowcist" 
+             class="img-fluid" 
+             style="max-height: 300px;"
+             data-fallback-jpg="{{ url_for('static', filename='images/pharmeowcist.jpg') }}"
+             data-fallback-gif="{{ url_for('static', filename='images/pharmeowcist.gif') }}"
+             onerror="handleImageError(this)">
+        <div style="display:none; padding: 20px; background-color: #f8f9fa; border-radius: 8px; margin: 20px 0; border: 2px dashed #dee2e6;">
+            <h5 class="text-muted mb-2">Image Not Found</h5>
+            <p class="text-muted mb-0">Please place your image file as <strong>pharmeowcist.png</strong> (or .jpg, .gif) in the folder:</p>
+            <p class="text-muted"><code>static/images/pharmeowcist.png</code></p>
+            <p class="text-muted small">After adding the file, refresh this page.</p>
+        </div>
+    </div>
+    {% elif user.role == 'client' %}
+    <div class="col-md-4 text-center">
+        <img src="{{ url_for('static', filename='images/client_cat.png') }}" 
+             alt="Client Cat" 
+             class="img-fluid" 
+             style="max-height: 300px;"
+             data-fallback-jpg="{{ url_for('static', filename='images/client_cat.jpg') }}"
+             data-fallback-gif="{{ url_for('static', filename='images/client_cat.gif') }}"
+             onerror="handleImageError(this)">
+        <div style="display:none; padding: 20px; background-color: #f8f9fa; border-radius: 8px; margin: 20px 0; border: 2px dashed #dee2e6;">
+            <h5 class="text-muted mb-2">Image Not Found</h5>
+            <p class="text-muted mb-0">Please place your image file as <strong>client_cat.png</strong> (or .jpg, .gif) in the folder:</p>
+            <p class="text-muted"><code>static/images/client_cat.png</code></p>
+            <p class="text-muted small">After adding the file, refresh this page.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <h4>Quick Actions</h4>
+        <div class="list-group">
+            {% if 'drug:read' in user.permissions %}
+            <a href="{{ url_for('drugs') }}" class="list-group-item list-group-item-action">View Drugs</a>
+            {% endif %}
+            {% if 'order:create' in user.permissions %}
+            <a href="{{ url_for('orders') }}" class="list-group-item list-group-item-action">Create Order</a>
+            {% endif %}
+            {% if 'order:read_own' in user.permissions or 'order:view_all' in user.permissions %}
+            <a href="{{ url_for('orders') }}" class="list-group-item list-group-item-action">View Orders</a>
+            {% endif %}
+            {% if 'report:view_all' in user.permissions %}
+            <a href="{{ url_for('reports') }}" class="list-group-item list-group-item-action">View Reports</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function handleImageError(img) {
+    img.onerror = null;
+    var currentSrc = img.src;
+    var fallbackJpg = img.getAttribute('data-fallback-jpg');
+    var fallbackGif = img.getAttribute('data-fallback-gif');
+    
+    if (currentSrc.indexOf('.png') !== -1 && fallbackJpg) {
+        img.src = fallbackJpg;
+    } else if (currentSrc.indexOf('.jpg') !== -1 && fallbackGif) {
+        img.src = fallbackGif;
+    } else {
+        img.style.display = 'none';
+    }
+    
+    if (img.nextElementSibling) {
+        img.nextElementSibling.style.display = 'block';
+    }
+}
+</script>
+{% endblock %}

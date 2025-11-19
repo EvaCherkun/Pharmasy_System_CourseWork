@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>{% if user.role == 'client' %}My Prescriptions{% else %}Prescriptions Management{% endif %}</h2>
+
+{% if user.role == 'admin' %}
+<div class="mb-3">
+    <a href="{{ url_for('prescription_create') }}" class="btn btn-primary">Create New Prescription (as Doctor)</a>
+</div>
+{% endif %}
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Prescription Number</th>
+                <th>Issue Date</th>
+                {% if user.role != 'client' %}
+                <th>Client</th>
+                {% endif %}
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for prescription in prescriptions %}
+                {% set presc_id, presc_number, issue_date, client_id, client_name = prescription %}
+                <tr>
+                    <td><strong>{{ presc_number }}</strong></td>
+                    <td>{{ issue_date }}</td>
+                    {% if user.role != 'client' %}
+                    <td>{{ client_name }}</td>
+                    {% endif %}
+                    <td>
+                        <a href="{{ url_for('prescription_view', prescription_id=presc_id) }}" class="btn btn-sm btn-info">View</a>
+                        {% if user.role == 'admin' %}
+                        <form method="POST" action="{{ url_for('prescription_delete', prescription_id=presc_id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this prescription?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="{% if user.role == 'client' %}3{% else %}4{% endif %}" class="text-center">No prescriptions found</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
